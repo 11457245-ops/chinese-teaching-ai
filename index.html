@@ -233,28 +233,6 @@ function generateVisualPrompt() {
     "圖片與影片 Prompt 都已成功產生！";
 }
 
-  const word = document.getElementById("visualWord").value.trim();
-
-  if (!word) {
-    document.getElementById("visualMessage").textContent =
-      "請先輸入一個華語生詞！";
-    return;
-  }
-
-  document.getElementById("imagePrompt").value =
-    `Create a colorful educational illustration showing "${word}". 
-    The image should be suitable for beginner Chinese language learners.
-    Use a bright, friendly and simple cartoon style.`;
-
-  document.getElementById("videoPrompt").value =
-    `Create a short 5-second educational animation illustrating "${word}".
-    Show a clear everyday-life situation that demonstrates its meaning.
-    Use bright colors, friendly cartoon characters and simple actions.
-    No subtitles or complicated text. Suitable for beginner Chinese learners.`;
-
-  document.getElementById("visualMessage").textContent =
-    "已成功產生圖片與影片 Prompt！";
-}
 
 async function copyVisualPrompt(id) {
   const text = document.getElementById(id).value;
