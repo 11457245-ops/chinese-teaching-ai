@@ -139,16 +139,27 @@
 
 
      
-<div class="tool" onclick="window.location.href='exercise-generator.html'" style="cursor: pointer;">
-  <h3>03｜課堂練習題生成器</h3>
-  <p>自動設計選擇題、填空題與課堂互動練習。</p>
-  <span class="status">已完成</span>
-  <p>
-    <a href="exercise-generator.html">
-      開始使用 →
-    </a>
-  </p>
+
+<div class="tool">
+  <h3>03｜生詞視覺化生成器</h3>
+  <p>輸入華語生詞，自動產生圖片與影片生成指令。</p>
+
+  <label>華語生詞</label>
+  <input type="text" id="visualWord" placeholder="例如：熱鬧">
+
+  <button onclick="generateVisualPrompt()">產生生成指令</button>
+
+  <h4>圖片生成 Prompt</h4>
+  <textarea id="imagePrompt" rows="4" readonly></textarea>
+  <button onclick="copyVisualPrompt('imagePrompt')">複製圖片 Prompt</button>
+
+  <h4>影片生成 Prompt</h4>
+  <textarea id="videoPrompt" rows="5" readonly></textarea>
+  <button onclick="copyVisualPrompt('videoPrompt')">複製影片 Prompt</button>
+
+  <p id="visualMessage"></p>
 </div>
+
 
       <div class="tool">
         <h3>04｜教材程度比對資料庫</h3>
@@ -193,6 +204,55 @@
   <footer>
     AI Chinese Teaching Assistant｜華語教學數位備課平台
   </footer>
+
+function generateVisualPrompt() {
+  const word = document.getElementById("visualWord").value.trim();
+
+  if (!word) {
+    document.getElementById("visualMessage").textContent =
+      "請先輸入一個華語生詞！";
+    return;
+  }
+
+  document.getElementById("imagePrompt").value =
+    `Create a colorful educational illustration showing "${word}". 
+    The image should be suitable for beginner Chinese language learners.
+    Use a bright, friendly and simple cartoon style.`;
+
+  document.getElementById("videoPrompt").value =
+    `Create a short 5-second educational animation illustrating "${word}".
+    Show a clear everyday-life situation that demonstrates its meaning.
+    Use bright colors, friendly cartoon characters and simple actions.
+    No subtitles or complicated text. Suitable for beginner Chinese learners.`;
+
+  document.getElementById("visualMessage").textContent =
+    "已成功產生圖片與影片 Prompt！";
+}
+
+async function copyVisualPrompt(id) {
+  const text = document.getElementById(id).value;
+
+  if (!text) {
+    document.getElementById("visualMessage").textContent =
+      "請先產生生成指令！";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    document.getElementById("visualMessage").textContent =
+      "複製成功！";
+  } catch (error) {
+    const textarea = document.getElementById(id);
+    textarea.focus();
+    textarea.select();
+
+    const success = document.execCommand("copy");
+
+    document.getElementById("visualMessage").textContent =
+      success ? "複製成功！" : "複製失敗，請手動選取文字複製。";
+  }
+}
 
 </body>
 </html>
