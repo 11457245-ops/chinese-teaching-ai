@@ -205,7 +205,34 @@
     AI Chinese Teaching Assistant｜華語教學數位備課平台
   </footer>
 
+
 function generateVisualPrompt() {
+  const word = document.getElementById("visualWord").value.trim();
+
+  if (!word) {
+    document.getElementById("visualMessage").textContent =
+      "請先輸入一個華語生詞！";
+    return;
+  }
+
+  const imagePrompt =
+    `Create a colorful educational illustration showing "${word}". 
+    Use a bright cartoon style for beginner Chinese learners.`;
+
+  const videoPrompt =
+    `Create a 5-second educational animated video illustrating the Chinese vocabulary word "${word}". 
+    Show a clear everyday-life situation that demonstrates the meaning of the word.
+    Use friendly cartoon characters, bright colors and smooth animation.
+    Make the meaning easy for beginner Chinese learners to understand.
+    No subtitles or complicated text.`;
+
+  document.getElementById("imagePrompt").value = imagePrompt;
+  document.getElementById("videoPrompt").value = videoPrompt;
+
+  document.getElementById("visualMessage").textContent =
+    "圖片與影片 Prompt 都已成功產生！";
+}
+
   const word = document.getElementById("visualWord").value.trim();
 
   if (!word) {
