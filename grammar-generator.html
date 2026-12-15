@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>語法簡報生成器｜AI華語備課助手</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fc;
+  margin: 0;
+  padding: 30px 15px;
+  color: #333;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #405a91;
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #ccd3e0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  border: none;
+  border-radius: 9px;
+  background: #5877b9;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #405a91;
+}
+
+#result {
+  min-height: 220px;
+  background: #f7f8fc;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 20px;
+  color: #5877b9;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📚 語法簡報生成器</h1>
+<p class="subtitle">AI 華語備課助手｜快速建立語法教學簡報 Prompt</p>
+
+<label>一、請輸入教學語法點</label>
+<input id="grammar" placeholder="例如：因為……所以……">
+
+<label>二、學生程度</label>
+<select id="level">
+<option>初級 Beginner</option>
+<option>中級 Intermediate</option>
+<option>高級 Advanced</option>
+</select>
+
+<label>三、學生主要語言</label>
+<input id="language" value="英文">
+
+<label>四、簡報頁數</label>
+<select id="pages">
+<option>6 頁</option>
+<option selected>8 頁</option>
+<option>10 頁</option>
+<option>12 頁</option>
+</select>
+
+<label>五、簡報設計風格</label>
+<select id="style">
+<option>活潑有趣、色彩明亮</option>
+<option>簡潔清楚、重點分明</option>
+<option>可愛插畫風格</option>
+<option>專業學術風格</option>
+</select>
+
+<label>六、其他教學需求（選填）</label>
+<textarea id="extra" placeholder="例如：希望加入生活情境對話、練習題及圖片。"></textarea>
+
+<button onclick="generatePrompt()">✨ 產生語法教學 Prompt</button>
+
+<label>生成結果</label>
+<textarea id="result" placeholder="按下上方按鈕後，AI Prompt 會出現在這裡。"></textarea>
+
+<button onclick="copyPrompt()">📋 複製 Prompt</button>
+
+<a class="back" href="index.html">← 返回首頁</a>
+
+</div>
+
+<script>
+function generatePrompt() {
+
+  const grammar = document.getElementById("grammar").value.trim();
+
+  if (!grammar) {
+    alert("請先輸入教學語法點！");
+    return;
+  }
+
+  const level = document.getElementById("level").value;
+  const language = document.getElementById("language").value;
+  const pages = document.getElementById("pages").value;
+  const style = document.getElementById("style").value;
+  const extra = document.getElementById("extra").value;
+
+  const prompt = `你是一位具有華語教學專業背景的教師，
+請協助我製作一份高品質的華語語法教學簡報。
+
+【一、教學基本設定】
+
+學生程度：${level}
+學生主要語言：${language}
+教學語法點：${grammar}
+簡報頁數：${pages}
+設計風格：${style}
+
+【二、教學內容要求】
+
+1. 清楚解釋語法點的意思與使用情境。
+2. 說明語法結構及句型。
+3. 提供簡單、自然且符合學生程度的例句。
+4. 加入生活化情境，幫助學生理解語法。
+5. 提供常見錯誤及正確用法比較。
+6. 設計師生互動練習。
+7. 加入課堂小測驗及答案。
+
+【三、簡報設計要求】
+
+1. 請依照指定頁數安排完整內容。
+2. 每頁只呈現重要教學重點。
+3. 使用清楚的標題、例句及視覺輔助。
+4. 適合華語教師直接用於課堂教學。
+5. 避免過度艱深的語言學術術語。
+
+【四、其他需求】
+
+${extra || "無"}
+
+請依照以上條件，逐頁產生完整的簡報內容，並清楚標示每一頁的標題、教學文字、例句及圖片建議。`;
+
+  document.getElementById("result").value = prompt;
+}
+
+function copyPrompt() {
+  const result = document.getElementById("result");
+
+  if (!result.value.trim()) {
+    alert("請先產生 Prompt！");
+    return;
+  }
+
+  result.select();
+  navigator.clipboard.writeText(result.value)
+    .then(() => alert("Prompt 已成功複製！"))
+    .catch(() => {
+      document.execCommand("copy");
+      alert("已嘗試複製 Prompt！");
+    });
+}
+</script>
+
+</body>
+</html>
