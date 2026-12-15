@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>課堂練習題生成器｜AI華語備課助手</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fc;
+  margin: 0;
+  padding: 30px 15px;
+  color: #333;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #405a91;
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+input, select, textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #ccd3e0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  border: none;
+  border-radius: 9px;
+  background: #5877b9;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #405a91;
+}
+
+#result {
+  min-height: 300px;
+  background: #f7f8fc;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 20px;
+  color: #5877b9;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>✏️ 課堂練習題生成器</h1>
+<p class="subtitle">AI 華語備課助手｜快速設計華語課堂練習</p>
+
+<label>一、教學主題或內容</label>
+<textarea id="topic" placeholder="例如：生詞：熱鬧、排隊、推薦；語法：因為……所以……"></textarea>
+
+<label>二、學生程度</label>
+<select id="level">
+<option>初級 Beginner</option>
+<option>中級 Intermediate</option>
+<option>高級 Advanced</option>
+</select>
+
+<label>三、學生主要語言</label>
+<input id="language" value="英文">
+
+<label>四、練習題類型</label>
+<select id="type" multiple size="5">
+<option value="選擇題">選擇題</option>
+<option value="填空題">填空題</option>
+<option value="配對題">配對題</option>
+<option value="句子重組">句子重組</option>
+<option value="情境對話">情境對話</option>
+</select>
+
+<label>五、題目數量</label>
+<select id="count">
+<option>5 題</option>
+<option selected>10 題</option>
+<option>15 題</option>
+<option>20 題</option>
+</select>
+
+<label>六、其他需求（選填）</label>
+<textarea id="extra" placeholder="例如：希望加入生活情境，題目由簡單到困難。"></textarea>
+
+<button onclick="generatePrompt()">✨ 產生練習題 Prompt</button>
+
+<label>生成結果</label>
+<textarea id="result" placeholder="產生的 AI Prompt 會顯示在這裡。"></textarea>
+
+<button onclick="copyPrompt()">📋 複製 Prompt</button>
+
+<a class="back" href="index.html">← 返回首頁</a>
+
+</div>
+
+<script>
+function generatePrompt() {
+
+  const topic = document.getElementById("topic").value.trim();
+
+  if (!topic) {
+    alert("請先輸入教學主題或內容！");
+    return;
+  }
+
+  const level = document.getElementById("level").value;
+  const language = document.getElementById("language").value;
+  const typeSelect = document.getElementById("type");
+  const types = Array.from(typeSelect.selectedOptions).map(option => option.value);
+  const count = document.getElementById("count").value;
+  const extra = document.getElementById("extra").value;
+
+  const prompt = `你是一位具有華語教學專業背景的教師，
+請依照以下條件設計一份適合華語學習者的課堂練習。
+
+【一、教學基本設定】
+
+教學主題：${topic}
+學生程度：${level}
+學生主要語言：${language}
+題目數量：${count}
+練習題類型：${types.length ? types.join("、") : "請自行安排適合的題型"}
+
+【二、出題要求】
+
+1. 題目必須符合學生的華語程度。
+2. 題目內容應清楚、自然且容易理解。
+3. 優先使用生活化情境。
+4. 題目由簡單到困難排列。
+5. 不要出現模糊或有多種答案的題目。
+6. 每一題都要有明確的作答方式。
+7. 請提供完整的參考答案。
+
+【三、題型設計】
+
+選擇題：提供題目及四個選項，標示正確答案。
+填空題：設計適合教學內容的句子。
+配對題：提供可以互相配對的詞語或句子。
+句子重組：提供打亂順序的詞語，讓學生組成正確句子。
+情境對話：設計符合生活情境的簡短對話練習。
+
+請只產生教師所選擇的題型。
+
+【四、答案與解析】
+
+1. 提供每題正確答案。
+2. 簡單解釋答案原因。
+3. 如果有常見錯誤，請補充提醒。
+4. 將教師用答案與學生作答題目分開呈現。
+
+【五、其他需求】
+
+${extra || "無"}
+
+請產生完整、可直接用於華語課堂的練習題。`;
+
+  document.getElementById("result").value = prompt;
+}
+
+function copyPrompt() {
+  const result = document.getElementById("result");
+
+  if (!result.value.trim()) {
+    alert("請先產生 Prompt！");
+    return;
+  }
+
+  result.select();
+  navigator.clipboard.writeText(result.value)
+    .then(() => alert("Prompt 已成功複製！"))
+    .catch(() => {
+      result.select();
+      document.execCommand("copy");
+      alert("已嘗試複製 Prompt！");
+    });
+}
+</script>
+
+</body>
+</html>
