@@ -194,25 +194,18 @@
 
      
 
-<div class="tool">
+
+<div class="tool" onclick="window.location.href='visual-generator.html'" style="cursor: pointer;">
   <h3>03｜生詞視覺化生成器</h3>
   <p>輸入華語生詞，自動產生圖片與影片生成指令。</p>
-
-  <label>華語生詞</label>
-  <input type="text" id="visualWord" placeholder="例如：熱鬧">
-
-  <button onclick="generateVisualPrompt()">產生生成指令</button>
-
-  <h4>圖片生成 Prompt</h4>
-  <textarea id="imagePrompt" rows="4" readonly></textarea>
-  <button onclick="copyVisualPrompt('imagePrompt')">複製圖片 Prompt</button>
-
-  <h4>影片生成 Prompt</h4>
-  <textarea id="videoPrompt" rows="5" readonly></textarea>
-  <button onclick="copyVisualPrompt('videoPrompt')">複製影片 Prompt</button>
-
-  <p id="visualMessage"></p>
+  <span class="status">已完成</span>
+  <p>
+    <a href="visual-generator.html">
+      開始使用 →
+    </a>
+  </p>
 </div>
+
 
 
       <div class="tool">
