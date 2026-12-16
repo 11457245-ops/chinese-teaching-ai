@@ -4,195 +4,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>生詞視覺化生成器｜華語教學 AI 備課助手</title>
+<title>生詞視覺化生成器｜AI華語備課助手</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
-
 body {
+  font-family: Arial, sans-serif;
+  background: #f3f6fc;
   margin: 0;
-  font-family: "Noto Sans TC", Arial, sans-serif;
-  background: #f4f6fb;
-  color: #243047;
+  padding: 30px 15px;
+  color: #333;
 }
 
-header {
-  background: linear-gradient(135deg, #243b65, #476c9b);
-  color: white;
-  padding: 45px 20px;
+.container {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #405a91;
   text-align: center;
 }
 
-header h1 {
-  margin: 0 0 12px;
-  font-size: 30px;
-}
-
-header p {
-  margin: 0;
-  line-height: 1.8;
-}
-
-main {
-  max-width: 800px;
-  margin: 40px auto;
-  padding: 0 20px;
-}
-
-.tool {
-  background: white;
-  border-radius: 14px;
-  padding: 30px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-  border: 1px solid #e7ebf2;
-}
-
-.tool h2 {
-  font-size: 22px;
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 30px;
 }
 
 label {
   display: block;
-  margin: 20px 0 8px;
-  font-weight: 600;
+  font-weight: bold;
+  margin-top: 18px;
+  margin-bottom: 8px;
 }
 
-input, textarea {
+input, select, textarea {
   width: 100%;
+  box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #d9e1ed;
+  border: 1px solid #ccd3e0;
   border-radius: 8px;
-  font-family: inherit;
-  font-size: 15px;
-  background: #f8faff;
-  color: #243047;
-  margin-bottom: 12px;
+  font-size: 16px;
 }
 
 textarea {
+  min-height: 130px;
   resize: vertical;
-  line-height: 1.6;
 }
 
 button {
-  background: #34558b;
-  color: white;
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
   border: none;
-  border-radius: 8px;
-  padding: 11px 18px;
-  font-size: 14px;
+  border-radius: 9px;
+  background: #5877b9;
+  color: white;
+  font-size: 17px;
   cursor: pointer;
-  margin-bottom: 15px;
 }
 
 button:hover {
-  background: #243b65;
+  background: #405a91;
 }
 
-h3 {
+.result-box {
   margin-top: 25px;
 }
 
-#visualMessage {
-  color: #34558b;
-  font-weight: 600;
+.result-box textarea {
+  min-height: 180px;
+  background: #f7f8fc;
 }
 
 .back {
   display: inline-block;
-  margin-bottom: 20px;
-  color: #34558b;
+  margin-top: 20px;
+  color: #5877b9;
   text-decoration: none;
-}
-
-footer {
-  text-align: center;
-  color: #8490a3;
-  padding: 30px;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>03｜生詞視覺化生成器</h1>
-  <p>Vocabulary Visual Generator</p>
-  <p>將華語生詞轉換成 AI 圖片生成指令。</p>
-</header>
+<div class="container">
 
-<main>
+<h1>🎨 生詞視覺化生成器</h1>
+<p class="subtitle">AI 華語備課助手｜將華語生詞轉換成視覺教學素材</p>
+
+<label>一、請輸入華語生詞</label>
+<input id="word" placeholder="例如：熱鬧、排隊、推薦">
+
+<label>二、生詞意思或補充說明</label>
+<textarea id="meaning" placeholder="例如：熱鬧是指很多人聚集，氣氛活躍。"></textarea>
+
+<label>三、學生程度</label>
+<select id="level">
+<option>初級 Beginner</option>
+<option>中級 Intermediate</option>
+<option>高級 Advanced</option>
+</select>
+
+<label>四、視覺素材類型</label>
+<select id="media">
+<option value="圖片">AI 圖片生成</option>
+</select>
+
+<label>五、視覺風格</label>
+<select id="style">
+<option>可愛卡通插畫風格</option>
+<option>真實生活照片風格</option>
+<option>明亮活潑的教育插畫風格</option>
+<option>簡潔扁平化設計</option>
+<option>3D 動畫風格</option>
+</select>
+
+<label>六、場景設定</label>
+<input id="scene" placeholder="例如：台灣夜市、學校、餐廳、公園">
+
+<label>七、其他需求（選填）</label>
+<textarea id="extra" placeholder="例如：畫面不要出現文字，希望人物表情自然。"></textarea>
+
+<button onclick="generatePrompt()">✨ 產生視覺生成 Prompt</button>
+
+<div class="result-box">
+<label>圖片生成 Prompt</label>
+<textarea id="imageResult" placeholder="圖片生成指令會出現在這裡。"></textarea>
+<button onclick="copyText('imageResult')">📋 複製圖片 Prompt</button>
+</div>
 
 <a class="back" href="index.html">← 返回首頁</a>
 
-<div class="tool">
-
-  <h2>🎨 生詞視覺化工具</h2>
-  <p>輸入華語生詞，自動產生適合初級華語學習者的 AI Prompt。</p>
-
-  <label>華語生詞</label>
-  <input type="text" id="visualWord" placeholder="例如：熱鬧">
-
-  <button onclick="generateVisualPrompt()">產生生成指令</button>
-
-  <h3>圖片生成 Prompt</h3>
-  <textarea id="imagePrompt" rows="5" readonly></textarea>
-  <button onclick="copyVisualPrompt('imagePrompt')">複製圖片 Prompt</button>
-
-  <p id="visualMessage"></p>
-
 </div>
-</main>
-
-<footer>
-AI Chinese Teaching Assistant｜華語教學數位備課平台
-</footer>
 
 <script>
-function generateVisualPrompt() {
-  const word = document.getElementById("visualWord").value.trim();
+function generatePrompt() {
+
+  const word = document.getElementById("word").value.trim();
 
   if (!word) {
-    document.getElementById("visualMessage").textContent =
-      "請先輸入一個華語生詞！";
+    alert("請先輸入華語生詞！");
     return;
   }
 
-  const imagePrompt =
-    `Create a colorful educational illustration showing "${word}".
-Use a bright, friendly cartoon style.
-Suitable for beginner Chinese language learners.
-Show a clear everyday-life situation that explains the meaning.`;
+  const meaning = document.getElementById("meaning").value.trim() || "請根據生詞的常見意思設計適合的生活情境。";
+  const level = document.getElementById("level").value;
+  const style = document.getElementById("style").value;
+  const scene = document.getElementById("scene").value.trim() || "日常生活情境";
+  const extra = document.getElementById("extra").value.trim() || "無";
 
-  document.getElementById("imagePrompt").value = imagePrompt;
+  const imagePrompt = `你是一位專業的華語教學視覺設計師。
 
-  document.getElementById("visualMessage").textContent =
-    "圖片 Prompt 已成功產生！";
+請為華語生詞「${word}」設計一張適合課堂使用的教學圖片。
+
+【生詞資訊】
+生詞：${word}
+詞義：${meaning}
+學生程度：${level}
+
+【圖片設計要求】
+1. 使用${style}。
+2. 場景設定：${scene}。
+3. 透過人物、動作及環境清楚呈現生詞的意思。
+4. 畫面簡潔，讓初級華語學習者容易理解。
+5. 人物動作與表情自然。
+6. 圖片具有教育用途，適合製作教學簡報。
+7. 不要加入錯誤的中文字或無意義文字。
+
+【其他需求】
+${extra}
+
+請產生一張能夠讓學生不依賴翻譯，也能理解「${word}」意思的教學圖片。`;
+
+  document.getElementById("imageResult").value = imagePrompt;
+
 }
 
-async function copyVisualPrompt(id) {
-  const textarea = document.getElementById(id);
-  const text = textarea.value;
+function copyText(id) {
 
-  if (!text) {
-    document.getElementById("visualMessage").textContent =
-      "請先產生圖片生成指令！";
+  const result = document.getElementById(id);
+
+  if (!result.value.trim()) {
+    alert("目前沒有可複製的 Prompt！");
     return;
   }
 
-  try {
-    await navigator.clipboard.writeText(text);
-    document.getElementById("visualMessage").textContent = "複製成功！";
-  } catch (error) {
-    textarea.focus();
-    textarea.select();
-    const success = document.execCommand("copy");
+  result.select();
 
-    document.getElementById("visualMessage").textContent =
-      success ? "複製成功！" : "複製失敗，請手動選取文字複製。";
-  }
+  navigator.clipboard.writeText(result.value)
+    .then(() => alert("複製成功！"))
+    .catch(() => {
+      document.execCommand("copy");
+      alert("已嘗試複製！");
+    });
 }
 </script>
 
