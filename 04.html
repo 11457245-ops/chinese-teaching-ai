@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教材程度比對資料庫｜AI華語備課助手</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f3f6fc;
+  margin: 0;
+  padding: 30px 15px;
+  color: #333;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #405a91;
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 30px;
+  line-height: 1.7;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #ccd3e0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 9px;
+  background: #5877b9;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #405a91;
+}
+
+.result-box {
+  margin-top: 25px;
+  padding: 22px;
+  background: #f7f8fc;
+  border-radius: 12px;
+  border: 1px solid #e1e6f0;
+  display: none;
+}
+
+.result-box h2 {
+  color: #405a91;
+  margin-top: 0;
+}
+
+.result-item {
+  margin: 14px 0;
+  line-height: 1.7;
+}
+
+.result-item strong {
+  color: #405a91;
+}
+
+.level-tag {
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 20px;
+  background: #e5edff;
+  color: #405a91;
+  font-weight: bold;
+}
+
+.notice {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+
+.message {
+  text-align: center;
+  color: #b04d4d;
+  margin-top: 15px;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 25px;
+  color: #5877b9;
+  text-decoration: none;
+}
+
+footer {
+  text-align: center;
+  color: #999;
+  margin-top: 25px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📚 教材程度比對資料庫</h1>
+
+<p class="subtitle">
+AI 華語備課助手｜查詢生詞程度與教材分級參考資料
+</p>
+
+<label>請輸入想查詢的華語生詞</label>
+
+<input
+  type="text"
+  id="searchWord"
+  placeholder="例如：熱鬧、排隊、推薦"
+  onkeydown="if(event.key === 'Enter') searchWord()"
+>
+
+<button onclick="searchWord()">🔍 查詢生詞程度</button>
+
+<p class="message" id="message"></p>
+
+<div class="result-box" id="resultBox">
+
+  <h2 id="resultWord"></h2>
+
+  <div class="result-item">
+    <strong>詞性：</strong>
+    <span id="resultType"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>詞義：</strong>
+    <span id="resultMeaning"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>程度參考：</strong>
+    <span class="level-tag" id="resultLevel"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>教材使用建議：</strong>
+    <p id="resultAdvice"></p>
+  </div>
+
+  <div class="result-item">
+    <strong>資料來源：</strong>
+    <span id="resultSource"></span>
+  </div>
+
+</div>
+
+<p class="notice">
+※ 目前為示範資料庫，尚未匯入完整官方 TBCL 詞表。
+程度欄位不代表官方分級，正式分級須以官方詞表核對。
+</p>
+
+<a class="back" href="index.html">← 返回首頁</a>
+
+</div>
+
+<footer>
+AI Chinese Teaching Assistant｜華語教學數位備課平台
+</footer>
+
+<script>
+
+// 示範詞彙資料
+// 後續可以匯入官方 TBCL 詞表
+
+const vocabularyDatabase = {
+
+  "熱鬧": {
+    type: "形容詞",
+    meaning: "形容人多、氣氛活躍的情況。",
+    level: "待官方資料比對",
+    advice: "可以使用夜市、節慶或市集的圖片，讓學生觀察人群與環境，理解熱鬧的意思。",
+    source: "示範資料，非官方分級"
+  },
+
+  "排隊": {
+    type: "動詞",
+    meaning: "很多人依照順序，一個接著一個等待。",
+    level: "待官方資料比對",
+    advice: "可以使用餐廳、夜市或商店的生活情境圖片，讓學生觀察人們依序等待的動作。",
+    source: "示範資料，非官方分級"
+  },
+
+  "推薦": {
+    type: "動詞",
+    meaning: "把自己認為好的事物介紹給別人。",
+    level: "待官方資料比對",
+    advice: "可以設計朋友介紹美食、商品或景點的對話，讓學生練習推薦的用法。",
+    source: "示範資料，非官方分級"
+  },
+
+  "方便": {
+    type: "形容詞",
+    meaning: "使用或進行某件事情時，感覺容易、不麻煩。",
+    level: "待官方資料比對",
+    advice: "可以透過交通、購物或生活用品的情境，幫助學生理解方便的意思。",
+    source: "示範資料，非官方分級"
+  },
+
+  "餐廳": {
+    type: "名詞",
+    meaning: "提供食物和飲料，讓人用餐的地方。",
+    level: "待官方資料比對",
+    advice: "可以使用餐廳圖片，搭配點餐對話進行教學。",
+    source: "示範資料，非官方分級"
+  }
+
+};
+
+function searchWord() {
+
+  const word = document.getElementById("searchWord").value.trim();
+
+  const resultBox = document.getElementById("resultBox");
+  const message = document.getElementById("message");
+
+  resultBox.style.display = "none";
+  message.textContent = "";
+
+  if (!word) {
+    message.textContent = "請先輸入想查詢的生詞！";
+    return;
+  }
+
+  const result = vocabularyDatabase[word];
+
+  if (!result) {
+    message.textContent = "目前資料庫沒有這個生詞，請嘗試其他詞彙。";
+    return;
+  }
+
+  document.getElementById("resultWord").textContent = "📖 " + word;
+  document.getElementById("resultType").textContent = result.type;
+  document.getElementById("resultMeaning").textContent = result.meaning;
+  document.getElementById("resultLevel").textContent = result.level;
+  document.getElementById("resultAdvice").textContent = result.advice;
+  document.getElementById("resultSource").textContent = result.source;
+
+  resultBox.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
