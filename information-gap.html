@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 工作單｜AI華語備課助手</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", Arial, sans-serif;
+  background: #f4f6fb;
+  color: #243047;
+}
+
+header {
+  background: linear-gradient(135deg, #243b65, #476c9b);
+  color: white;
+  padding: 45px 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
+}
+
+header p {
+  line-height: 1.8;
+  margin: 0;
+}
+
+main {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  border: 1px solid #e7ebf2;
+  margin-bottom: 22px;
+}
+
+h2 {
+  font-size: 21px;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 7px;
+  font-size: 14px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d9e1ed;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  background: #f8faff;
+  color: #243047;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.7;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #476c9b;
+}
+
+button {
+  background: #34558b;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 18px;
+}
+
+button:hover {
+  background: #243b65;
+}
+
+.copy-btn {
+  background: #527a65;
+  margin-left: 8px;
+}
+
+.copy-btn:hover {
+  background: #365b48;
+}
+
+.result {
+  display: none;
+}
+
+.message {
+  color: #527a65;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+.hint {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  color: #8490a3;
+  padding: 30px;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  header h1 {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .copy-btn {
+    margin-left: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>05｜Information Gap 工作單</h1>
+  <p>
+    Information Gap Worksheet Generator<br>
+    利用資訊差活動，設計有互動性的華語課堂練習。
+  </p>
+</header>
+
+<main>
+
+<div class="card">
+  <h2>📚 活動基本設定</h2>
+
+  <label>教學主題</label>
+  <input id="topic" placeholder="例如：去餐廳吃飯">
+
+  <label>學生程度</label>
+  <select id="level">
+    <option value="初級（Beginner）">初級 Beginner</option>
+    <option value="中級（Intermediate）">中級 Intermediate</option>
+    <option value="高級（Advanced）">高級 Advanced</option>
+  </select>
+
+  <label>活動情境</label>
+  <select id="scene">
+    <option value="餐廳點餐">餐廳點餐</option>
+    <option value="購物與買東西">購物與買東西</option>
+    <option value="問路與交通">問路與交通</option>
+    <option value="安排旅遊行程">安排旅遊行程</option>
+    <option value="日常生活與交朋友">日常生活與交朋友</option>
+    <option value="看醫生與身體健康">看醫生與身體健康</option>
+    <option value="自訂情境">自訂情境</option>
+  </select>
+
+  <label>指定教學詞彙</label>
+  <input id="vocabulary" placeholder="例如：菜單、推薦、便宜、價格">
+
+  <label>指定教學語法</label>
+  <input id="grammar" placeholder="例如：請問、可以、多少錢">
+
+  <label>活動任務</label>
+  <textarea id="task" rows="3"
+  placeholder="例如：兩位學生透過互相詢問，完成一份餐廳點餐紀錄表。"></textarea>
+
+  <label>其他設計要求</label>
+  <textarea id="extra" rows="3"
+  placeholder="例如：希望活動有趣、適合兩人一組，並加入台灣生活文化。"></textarea>
+
+  <button onclick="generatePrompt()">✨ 產生工作單設計指令</button>
+  <p class="hint">填寫主題與情境即可產生，其他欄位可以選擇填寫。</p>
+</div>
+
+<div class="card result" id="result">
+  <h2>📝 AI 工作單生成指令</h2>
+
+  <p class="hint">
+    複製以下指令，貼到 ChatGPT，即可請 AI 設計完整的 A、B 兩版工作單。
+  </p>
+
+  <textarea id="output" rows="22" readonly></textarea>
+
+  <button onclick="copyPrompt()">📋 複製 Prompt</button>
+
+  <p class="message" id="message"></p>
+</div>
+
+<div class="card">
+  <h2>💡 Information Gap 教學說明</h2>
+  <p>
+    Information Gap 是一種溝通式教學活動。
+    學生 A 與學生 B 分別持有不同資訊，
+    必須透過提問、回答與互動，才能完成共同任務。
+  </p>
+  <p>
+    本工具協助教師設計不同版本的工作單，
+    讓學生在實際溝通中練習華語詞彙與語法。
+  </p>
+</div>
+
+<p>
+  <a href="index.html" style="color:#34558b;">← 返回首頁</a>
+</p>
+
+</main>
+
+<footer>
+  AI Chinese Teaching Assistant｜華語教學數位備課平台
+</footer>
+
+<script>
+
+function generatePrompt() {
+
+  const topic = document.getElementById("topic").value.trim();
+  const level = document.getElementById("level").value;
+  const scene = document.getElementById("scene").value;
+  const vocabulary = document.getElementById("vocabulary").value.trim();
+  const grammar = document.getElementById("grammar").value.trim();
+  const task = document.getElementById("task").value.trim();
+  const extra = document.getElementById("extra").value.trim();
+
+  if (!topic) {
+    alert("請先輸入教學主題！");
+    return;
+  }
+
+  const prompt = `你是一位具有專業華語教學背景的教師，
+請依照以下條件設計一份完整的 Information Gap（資訊差）活動工作單。
+
+【一、教學基本設定】
+
+教學主題：${topic}
+學生程度：${level}
+活動情境：${scene}
+指定詞彙：${vocabulary || "請依照主題選擇適合的詞彙"}
+指定語法：${grammar || "請依照學生程度設計適合的語法"}
+活動任務：${task || "請設計適合兩人合作完成的溝通任務"}
+其他要求：${extra || "無"}
+
+【二、工作單設計要求】
+
+1. 學生 A 與學生 B 必須擁有不同的資訊。
+2. A 版不能直接看到 B 版缺少的資訊。
+3. B 版不能直接看到 A 版缺少的資訊。
+4. 學生必須透過中文提問及回答才能取得完整資訊。
+5. 活動內容必須符合學生的華語程度。
+6. 使用自然、正確且符合日常生活的華語。
+7. 不要讓學生只靠閱讀自己的工作單就能完成任務。
+
+【三、請產生以下內容】
+
+第一部分：活動介紹
+- 活動名稱
+- 教學目標
+- 適用程度
+- 活動時間
+- 活動規則
+
+第二部分：學生 A 工作單
+- 提供 A 學生專屬資訊。
+- 設計需要向 B 學生詢問的問題。
+- 保留部分空格讓學生填寫。
+
+第三部分：學生 B 工作單
+- 提供 B 學生專屬資訊。
+- 設計需要向 A 學生詢問的問題。
+- 保留部分空格讓學生填寫。
+
+第四部分：共同任務
+- 設計兩位學生必須合作完成的表格或任務。
+- 確保 A、B 雙方資訊互補。
+- 完成後能檢查答案是否正確。
+
+第五部分：教師版答案
+- 提供完整答案。
+- 提供參考對話。
+- 提供教學建議及常見錯誤提醒。
+
+【四、版面設計要求】
+
+1. A、B 兩版必須清楚分開。
+2. 使用表格、填空及對話框。
+3. 版面整齊，方便直接列印。
+4. 避免使用過於複雜的詞彙。
+5. 確保活動具有真實溝通目的。
+
+請直接產生完整教材，不要只提供設計建議。`;
+
+  document.getElementById("output").value = prompt;
+  document.getElementById("result").style.display = "block";
+  document.getElementById("message").textContent = "工作單設計指令已成功產生！";
+
+  document.getElementById("result").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+async function copyPrompt() {
+
+  const output = document.getElementById("output");
+
+  try {
+    await navigator.clipboard.writeText(output.value);
+    document.getElementById("message").textContent =
+      "已成功複製！可以貼到 ChatGPT 使用。";
+  } catch (error) {
+    output.select();
+    document.execCommand("copy");
+    document.getElementById("message").textContent =
+      "已複製！可以貼到 ChatGPT 使用。";
+  }
+}
+
+</script>
+
+</body>
+</html>
