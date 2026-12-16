@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -121,7 +122,7 @@ footer {
 <header>
   <h1>03｜生詞視覺化生成器</h1>
   <p>Vocabulary Visual Generator</p>
-  <p>將華語生詞轉換成圖片與影片生成指令。</p>
+  <p>將華語生詞轉換成 AI 圖片生成指令。</p>
 </header>
 
 <main>
@@ -131,7 +132,7 @@ footer {
 <div class="tool">
 
   <h2>🎨 生詞視覺化工具</h2>
-  <p>輸入華語生詞，自動產生適合初級華語學習者的 AI Prompt。</p>
+  <p>輸入華語生詞，自動產生適合初級華語學習者的 AI 圖片 Prompt。</p>
 
   <label>華語生詞</label>
   <input type="text" id="visualWord" placeholder="例如：熱鬧">
@@ -139,12 +140,8 @@ footer {
   <button onclick="generateVisualPrompt()">產生生成指令</button>
 
   <h3>圖片生成 Prompt</h3>
-  <textarea id="imagePrompt" rows="5" readonly></textarea>
-  <button onclick="copyVisualPrompt('imagePrompt')">複製圖片 Prompt</button>
-
-  <h3>影片生成 Prompt</h3>
-  <textarea id="videoPrompt" rows="6" readonly></textarea>
-  <button onclick="copyVisualPrompt('videoPrompt')">複製影片 Prompt</button>
+  <textarea id="imagePrompt" rows="10" readonly></textarea>
+  <button onclick="copyVisualPrompt('imagePrompt')">📋 複製圖片 Prompt</button>
 
   <p id="visualMessage"></p>
 
@@ -166,23 +163,32 @@ function generateVisualPrompt() {
   }
 
   const imagePrompt =
-    `Create a colorful educational illustration showing "${word}".
-Use a bright, friendly cartoon style.
-Suitable for beginner Chinese language learners.
-Show a clear everyday-life situation that explains the meaning.`;
+`你是一位專業的華語教學視覺設計師。
 
-  const videoPrompt =
-    `Create a short 5-second educational animated video illustrating "${word}".
-Show a clear everyday-life situation that demonstrates its meaning.
-Use friendly cartoon characters, bright colors and smooth animation.
-Make the meaning easy for beginner Chinese learners to understand.
-No subtitles or complicated text.`;
+請為華語生詞「${word}」設計一張適合課堂使用的教學圖片。
+
+【生詞資訊】
+生詞：${word}
+學生程度：初級 Beginner
+
+【圖片設計要求】
+1. 使用可愛卡通插畫風格。
+2. 選擇符合生詞意思的日常生活場景。
+3. 透過人物、動作及環境清楚呈現生詞的意思。
+4. 畫面簡潔，讓初級華語學習者容易理解。
+5. 人物動作與表情自然。
+6. 圖片具有教育用途，適合製作教學簡報。
+7. 不要加入錯誤的中文字或無意義文字。
+
+【其他需求】
+無
+
+請產生一張能夠讓學生不依賴翻譯，也能理解「${word}」意思的教學圖片。`;
 
   document.getElementById("imagePrompt").value = imagePrompt;
-  document.getElementById("videoPrompt").value = videoPrompt;
 
   document.getElementById("visualMessage").textContent =
-    "圖片與影片 Prompt 都已成功產生！";
+    "圖片 Prompt 已成功產生！";
 }
 
 async function copyVisualPrompt(id) {
@@ -191,7 +197,7 @@ async function copyVisualPrompt(id) {
 
   if (!text) {
     document.getElementById("visualMessage").textContent =
-      "請先產生生成指令！";
+      "請先產生圖片生成指令！";
     return;
   }
 
@@ -211,3 +217,4 @@ async function copyVisualPrompt(id) {
 
 </body>
 </html>
+
