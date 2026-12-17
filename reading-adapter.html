@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分級閱讀教材改寫器｜AI華語備課助手</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f3f6fc;
+  margin: 0;
+  padding: 30px 15px;
+  color: #333;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #405a91;
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 30px;
+  line-height: 1.7;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+textarea, select, input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd3e0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 180px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 9px;
+  background: #5877b9;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #405a91;
+}
+
+.secondary {
+  background: #7b8cae;
+}
+
+.result-box {
+  margin-top: 25px;
+  padding: 22px;
+  background: #f7f8fc;
+  border-radius: 12px;
+  border: 1px solid #e1e6f0;
+  display: none;
+}
+
+.result-box h2 {
+  color: #405a91;
+  margin-top: 0;
+}
+
+.result-item {
+  margin: 15px 0;
+  line-height: 1.8;
+}
+
+.result-item strong {
+  color: #405a91;
+}
+
+.prompt {
+  background: white;
+  border: 1px solid #dce2ee;
+  padding: 16px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+
+.message {
+  text-align: center;
+  color: #b04d4d;
+  margin-top: 15px;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 25px;
+  color: #5877b9;
+  text-decoration: none;
+}
+
+footer {
+  text-align: center;
+  color: #999;
+  margin-top: 25px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📖 分級閱讀教材改寫器</h1>
+
+<p class="subtitle">
+AI 華語備課助手｜依據學生程度改寫文章與設計閱讀理解題
+</p>
+
+<label>請貼上想改寫的文章</label>
+
+<textarea
+  id="article"
+  placeholder="請在這裡貼上中文文章..."
+></textarea>
+
+<label>學生學習程度</label>
+
+<select id="level">
+  <option value="初級 Beginner">初級 Beginner</option>
+  <option value="中級 Intermediate">中級 Intermediate</option>
+  <option value="高級 Advanced">高級 Advanced</option>
+</select>
+
+<label>改寫後文章長度</label>
+
+<select id="length">
+  <option value="約100字">短篇（約100字）</option>
+  <option value="約200字">中篇（約200字）</option>
+  <option value="約300字">長篇（約300字）</option>
+</select>
+
+<label>閱讀理解題數</label>
+
+<select id="questionCount">
+  <option value="3題">3 題</option>
+  <option value="5題" selected>5 題</option>
+  <option value="8題">8 題</option>
+  <option value="10題">10 題</option>
+</select>
+
+<label>閱讀理解題型</label>
+
+<select id="questionType">
+  <option value="選擇題">選擇題</option>
+  <option value="是非題">是非題</option>
+  <option value="問答題">問答題</option>
+  <option value="混合題型">混合題型</option>
+</select>
+
+<button onclick="generatePrompt()">✨ 產生閱讀教材改寫指令</button>
+
+<p class="message" id="message"></p>
+
+<div class="result-box" id="resultBox">
+
+  <h2>📚 AI 閱讀教材改寫指令</h2>
+
+  <div class="result-item">
+    <strong>學生程度：</strong>
+    <span id="showLevel"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>文章長度：</strong>
+    <span id="showLength"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>閱讀理解題：</strong>
+    <span id="showQuestions"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>生成的 AI Prompt：</strong>
+    <div class="prompt" id="promptText"></div>
+  </div>
+
+  <button onclick="copyPrompt()">📋 複製 AI Prompt</button>
+
+  <button class="secondary" onclick="openAI()">🤖 前往 ChatGPT 使用</button>
+
+</div>
+
+<p class="notice">
+※ 本工具負責產生 AI 教材改寫指令，不會直接呼叫 AI API。
+複製指令後，可貼入 ChatGPT 取得實際改寫文章與閱讀理解題。
+教師應檢查改寫後的詞彙、語法及內容正確性。
+</p>
+
+<a class="back" href="index.html">← 返回首頁</a>
+
+</div>
+
+<footer>
+AI Chinese Teaching Assistant｜華語教學數位備課平台
+</footer>
+
+<script>
+
+let currentPrompt = "";
+
+function generatePrompt() {
+
+  const article = document.getElementById("article").value.trim();
+  const level = document.getElementById("level").value;
+  const length = document.getElementById("length").value;
+  const questionCount = document.getElementById("questionCount").value;
+  const questionType = document.getElementById("questionType").value;
+
+  const message = document.getElementById("message");
+  const resultBox = document.getElementById("resultBox");
+
+  resultBox.style.display = "none";
+  message.textContent = "";
+
+  if (!article) {
+    message.textContent = "請先貼上想改寫的文章！";
+    return;
+  }
+
+  currentPrompt = `你是一位具有專業華語教學背景的教師。
+
+請協助我將以下文章改寫成適合${level}華語學習者的閱讀教材。
+
+【原始文章】
+${article}
+
+【一、文章改寫要求】
+1. 將文章改寫成適合${level}學生閱讀的版本。
+2. 改寫後長度為${length}。
+3. 使用符合學生程度的詞彙與語法。
+4. 避免使用過於困難或不必要的生詞。
+5. 保留原文的重要資訊與核心意思。
+6. 語句自然、通順，符合繁體中文使用習慣。
+7. 不要擅自增加原文沒有的事實。
+
+【二、生詞整理】
+1. 整理文章中的重要生詞。
+2. 提供生詞、詞性與簡單解釋。
+3. 提供適合學生程度的例句。
+
+【三、閱讀理解題】
+1. 根據改寫後的文章設計${questionCount}。
+2. 題型為${questionType}。
+3. 題目須符合學生的閱讀程度。
+4. 題目內容必須能從文章中找到依據。
+5. 提供正確答案與簡單解析。
+
+【四、輸出格式】
+請依照以下順序呈現：
+一、改寫後的文章
+二、重要生詞整理
+三、閱讀理解題目
+四、答案與解析
+
+請使用清楚、容易理解的繁體中文，並以華語教師備課的角度完成教材設計。`;
+
+  document.getElementById("showLevel").textContent = level;
+  document.getElementById("showLength").textContent = length;
+  document.getElementById("showQuestions").textContent =
+    questionCount + "｜" + questionType;
+
+  document.getElementById("promptText").textContent = currentPrompt;
+
+  resultBox.style.display = "block";
+}
+
+function copyPrompt() {
+
+  if (!currentPrompt) return;
+
+  navigator.clipboard.writeText(currentPrompt)
+    .then(() => alert("AI Prompt 已成功複製！"))
+    .catch(() => alert("複製失敗，請確認瀏覽器權限。"));
+
+}
+
+function openAI() {
+  window.open("https://chatgpt.com/", "_blank");
+}
+
+</script>
+
+</body>
+</html>
