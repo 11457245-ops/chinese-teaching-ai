@@ -4,140 +4,235 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>課堂練習題生成器｜AI華語備課助手</title>
+<title>華語教材與練習題生成器｜AI華語備課助手</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
-  font-family: Arial, sans-serif;
-  background: #f3f6fc;
   margin: 0;
-  padding: 30px 15px;
+  font-family: "Noto Sans TC", Arial, sans-serif;
+  background: #f4f6fb;
   color: #333;
 }
 
+header {
+  background: linear-gradient(135deg, #5269b8, #8296d8);
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+}
+
+header h1 { margin: 0 0 10px; font-size: 27px; }
+header p { margin: 0; font-size: 15px; }
+
 .container {
-  max-width: 750px;
-  margin: auto;
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.card {
   background: white;
-  padding: 30px;
-  border-radius: 18px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  padding: 28px;
+  border-radius: 16px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
 }
 
-h1 {
-  color: #405a91;
-  text-align: center;
-}
-
-.subtitle {
-  text-align: center;
-  color: #777;
-  margin-bottom: 30px;
+h2 {
+  color: #5269b8;
+  font-size: 20px;
+  margin-top: 0;
 }
 
 label {
   display: block;
   font-weight: bold;
-  margin-top: 18px;
-  margin-bottom: 8px;
+  margin: 18px 0 8px;
 }
 
 input, select, textarea {
   width: 100%;
-  box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #ccd3e0;
-  border-radius: 8px;
-  font-size: 16px;
+  border: 1px solid #d9deea;
+  border-radius: 9px;
+  font-size: 15px;
+  font-family: inherit;
 }
 
 textarea {
-  min-height: 100px;
+  min-height: 110px;
   resize: vertical;
+  line-height: 1.7;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  font-weight: normal;
+}
+
+.option input {
+  width: auto;
+  margin: 0;
 }
 
 button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 22px;
   border: none;
   border-radius: 9px;
-  background: #5877b9;
-  color: white;
-  font-size: 17px;
+  padding: 13px 22px;
+  font-size: 15px;
   cursor: pointer;
+  margin-top: 18px;
 }
 
-button:hover {
-  background: #405a91;
+.primary {
+  background: #5269b8;
+  color: white;
+  width: 100%;
 }
+
+.secondary {
+  background: #e9edfa;
+  color: #5269b8;
+  width: 100%;
+}
+
+button:hover { opacity: 0.88; }
 
 #result {
-  min-height: 300px;
-  background: #f7f8fc;
+  min-height: 280px;
+  background: #f5f7fc;
+}
+
+.tip {
+  background: #f0f3fc;
+  padding: 14px;
+  border-radius: 9px;
+  color: #59688f;
+  line-height: 1.7;
+  font-size: 14px;
 }
 
 .back {
   display: inline-block;
-  margin-top: 20px;
-  color: #5877b9;
+  color: #5269b8;
   text-decoration: none;
+  margin-bottom: 20px;
+}
+
+footer {
+  text-align: center;
+  color: #999;
+  padding: 25px;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  .card { padding: 20px; }
+  header h1 { font-size: 22px; }
 }
 </style>
 </head>
 
 <body>
 
+<header>
+  <h1>07｜華語教材與練習題生成器</h1>
+  <p>AI 輔助設計華語教材，快速產生多元課堂練習</p>
+</header>
+
 <div class="container">
-
-<h1>✏️ 課堂練習題生成器</h1>
-<p class="subtitle">AI 華語備課助手｜快速設計華語課堂練習</p>
-
-<label>一、教學主題或內容</label>
-<textarea id="topic" placeholder="例如：生詞：熱鬧、排隊、推薦；語法：因為……所以……"></textarea>
-
-<label>二、學生程度</label>
-<select id="level">
-<option>初級 Beginner</option>
-<option>中級 Intermediate</option>
-<option>高級 Advanced</option>
-</select>
-
-<label>三、學生主要語言</label>
-<input id="language" value="英文">
-
-<label>四、練習題類型</label>
-<select id="type" multiple size="5">
-<option value="選擇題">選擇題</option>
-<option value="填空題">填空題</option>
-<option value="配對題">配對題</option>
-<option value="句子重組">句子重組</option>
-<option value="情境對話">情境對話</option>
-</select>
-
-<label>五、題目數量</label>
-<select id="count">
-<option>5 題</option>
-<option selected>10 題</option>
-<option>15 題</option>
-<option>20 題</option>
-</select>
-
-<label>六、其他需求（選填）</label>
-<textarea id="extra" placeholder="例如：希望加入生活情境，題目由簡單到困難。"></textarea>
-
-<button onclick="generatePrompt()">✨ 產生練習題 Prompt</button>
-
-<label>生成結果</label>
-<textarea id="result" placeholder="產生的 AI Prompt 會顯示在這裡。"></textarea>
-
-<button onclick="copyPrompt()">📋 複製 Prompt</button>
 
 <a class="back" href="index.html">← 返回首頁</a>
 
+<div class="card">
+<h2>一、教學基本設定</h2>
+
+<label>教學主題或內容</label>
+<textarea id="topic" placeholder="例如：生詞：熱鬧、排隊、推薦；語法：因為……所以……"></textarea>
+
+<label>學生華語程度</label>
+<select id="level">
+<option value="初級 Beginner">初級 Beginner</option>
+<option value="中級 Intermediate">中級 Intermediate</option>
+<option value="高級 Advanced">高級 Advanced</option>
+</select>
+
+<label>學生主要語言</label>
+<input id="language" value="英文" placeholder="例如：英文、日文、韓文">
+
+<label>教材使用情境</label>
+<select id="context">
+<option>一般華語課堂</option>
+<option>生活華語</option>
+<option>商務華語</option>
+<option>學術華語</option>
+<option>文化教學</option>
+</select>
 </div>
 
+<div class="card">
+<h2>二、選擇練習題類型</h2>
+<p>可以複選，AI 將依照選擇的類型設計題目。</p>
+
+<label class="option"><input type="checkbox" name="types" value="詞彙選擇題">詞彙選擇題</label>
+<label class="option"><input type="checkbox" name="types" value="詞彙填空題">詞彙填空題</label>
+<label class="option"><input type="checkbox" name="types" value="語法選擇題">語法選擇題</label>
+<label class="option"><input type="checkbox" name="types" value="句子重組">句子重組</label>
+<label class="option"><input type="checkbox" name="types" value="配對題">配對題</label>
+<label class="option"><input type="checkbox" name="types" value="閱讀理解">閱讀理解</label>
+<label class="option"><input type="checkbox" name="types" value="情境對話">情境對話</label>
+</div>
+
+<div class="card">
+<h2>三、練習題設定</h2>
+
+<label>題目數量</label>
+<select id="count">
+<option value="5">5 題</option>
+<option value="10" selected>10 題</option>
+<option value="15">15 題</option>
+<option value="20">20 題</option>
+</select>
+
+<label>題目難度</label>
+<select id="difficulty">
+<option>簡單</option>
+<option selected>中等</option>
+<option>挑戰</option>
+</select>
+
+<label>其他教學需求（選填）</label>
+<textarea id="extra" placeholder="例如：希望加入生活情境，題目由簡單到困難排列。"></textarea>
+
+<button class="primary" onclick="generatePrompt()">✨ 開始產生教材與練習題指令</button>
+</div>
+
+<div class="card">
+<h2>四、AI 教材生成指令</h2>
+
+<div class="tip">
+產生指令後，請複製並貼到 ChatGPT，即可取得完整練習題、答案及教學建議。
+</div>
+
+<label>生成結果</label>
+<textarea id="result" placeholder="產生的 AI 指令會顯示在這裡。" readonly></textarea>
+
+<button class="secondary" onclick="copyPrompt()">📋 複製生成指令</button>
+</div>
+
+</div>
+
+<footer>
+AI 華語備課助手｜華語教學輔助工具
+</footer>
+
 <script>
+
 function generatePrompt() {
 
   const topic = document.getElementById("topic").value.trim();
@@ -148,76 +243,114 @@ function generatePrompt() {
   }
 
   const level = document.getElementById("level").value;
-  const language = document.getElementById("language").value;
-  const typeSelect = document.getElementById("type");
-  const types = Array.from(typeSelect.selectedOptions).map(option => option.value);
+  const language = document.getElementById("language").value || "未指定";
+  const context = document.getElementById("context").value;
   const count = document.getElementById("count").value;
-  const extra = document.getElementById("extra").value;
+  const difficulty = document.getElementById("difficulty").value;
+  const extra = document.getElementById("extra").value || "無";
 
-  const prompt = `你是一位具有華語教學專業背景的教師，
-請依照以下條件設計一份適合華語學習者的課堂練習。
+  const types = Array.from(
+    document.querySelectorAll('input[name="types"]:checked')
+  ).map(item => item.value);
 
-【一、教學基本設定】
-
-教學主題：${topic}
-學生程度：${level}
-學生主要語言：${language}
-題目數量：${count}
-練習題類型：${types.length ? types.join("、") : "請自行安排適合的題型"}
-
-【二、出題要求】
-
-1. 題目必須符合學生的華語程度。
-2. 題目內容應清楚、自然且容易理解。
-3. 優先使用生活化情境。
-4. 題目由簡單到困難排列。
-5. 不要出現模糊或有多種答案的題目。
-6. 每一題都要有明確的作答方式。
-7. 請提供完整的參考答案。
-
-【三、題型設計】
-
-選擇題：提供題目及四個選項，標示正確答案。
-填空題：設計適合教學內容的句子。
-配對題：提供可以互相配對的詞語或句子。
-句子重組：提供打亂順序的詞語，讓學生組成正確句子。
-情境對話：設計符合生活情境的簡短對話練習。
-
-請只產生教師所選擇的題型。
-
-【四、答案與解析】
-
-1. 提供每題正確答案。
-2. 簡單解釋答案原因。
-3. 如果有常見錯誤，請補充提醒。
-4. 將教師用答案與學生作答題目分開呈現。
-
-【五、其他需求】
-
-${extra || "無"}
-
-請產生完整、可直接用於華語課堂的練習題。`;
-
-  document.getElementById("result").value = prompt;
-}
-
-function copyPrompt() {
-  const result = document.getElementById("result");
-
-  if (!result.value.trim()) {
-    alert("請先產生 Prompt！");
+  if (types.length === 0) {
+    alert("請至少選擇一種練習題類型！");
     return;
   }
 
-  result.select();
+  const prompt = `你是一位具有專業華語教學背景的教師，
+熟悉第二語言習得（Second Language Acquisition）、
+華語教材編寫及教學活動設計。
+
+請依照以下條件，設計一份完整的華語教材與練習題。
+
+【一、教學基本設定】
+教學主題：${topic}
+學生程度：${level}
+學生主要語言：${language}
+教材使用情境：${context}
+
+【二、練習題設定】
+題目類型：${types.join("、")}
+題目總數：${count} 題
+題目難度：${difficulty}
+其他需求：${extra}
+
+【三、教材設計要求】
+
+1. 依照學生程度設計適當的詞彙及語法。
+2. 使用自然、正確且生活化的語言。
+3. 題目難度由簡單到困難排列。
+4. 每題都要有明確的作答方式。
+5. 不得出現模糊或有多種合理答案的題目。
+6. 只產生教師選擇的題型。
+7. 題目總數應符合指定數量。
+
+【四、各類題型要求】
+
+詞彙選擇題：提供題目及四個選項。
+詞彙填空題：設計符合主題的完整句子。
+語法選擇題：測驗指定語法的正確使用。
+句子重組：提供打亂順序的詞語。
+配對題：設計詞語、解釋或句子的配對。
+閱讀理解：提供短文及理解問題。
+情境對話：設計生活化的角色對話。
+
+【五、輸出內容】
+
+一、教材基本資料
+說明教學主題、學生程度及學習目標。
+
+二、重點詞彙與語法
+整理重要詞彙及語法，並提供例句。
+
+三、學生練習題
+依照指定題型分類，清楚標示題號及作答方式。
+
+四、教師參考答案
+列出每題正確答案。
+
+五、答案解析
+逐題說明答案原因及相關語言知識。
+
+六、教學建議
+提供三項具體的課堂教學建議及延伸活動。
+
+【六、注意事項】
+
+1. 全程使用繁體中文。
+2. 題目須符合華語教學原則。
+3. 避免超出學生程度的詞彙與語法。
+4. 閱讀理解須附完整短文。
+5. 選擇題須有合理選項及唯一最佳答案。
+6. 答案與題目必須互相對應。
+7. 請勿產生模糊或不自然的題目。
+
+請產生一份教師可以直接使用的完整教材。`;
+
+  document.getElementById("result").value = prompt;
+
+}
+
+function copyPrompt() {
+
+  const result = document.getElementById("result");
+
+  if (!result.value.trim()) {
+    alert("請先產生教材生成指令！");
+    return;
+  }
+
   navigator.clipboard.writeText(result.value)
-    .then(() => alert("Prompt 已成功複製！"))
+    .then(() => alert("生成指令已成功複製！"))
     .catch(() => {
       result.select();
       document.execCommand("copy");
-      alert("已嘗試複製 Prompt！");
+      alert("已嘗試複製生成指令！");
     });
+
 }
+
 </script>
 
 </body>
