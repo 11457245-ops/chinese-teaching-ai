@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語學習者錯誤診斷器｜AI華語備課助手</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", Arial, sans-serif;
+  background: #f4f6fb;
+  color: #333;
+}
+
+header {
+  background: linear-gradient(135deg, #5269b8, #8296d8);
+  color: white;
+  text-align: center;
+  padding: 35px 20px;
+}
+
+header h1 {
+  margin: 0 0 10px;
+  font-size: 27px;
+}
+
+header p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.container {
+  max-width: 850px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 16px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+h2 {
+  color: #5269b8;
+  font-size: 20px;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 18px 0 8px;
+}
+
+select, textarea, input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d9deea;
+  border-radius: 9px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+textarea {
+  min-height: 220px;
+  resize: vertical;
+  line-height: 1.8;
+}
+
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 13px 22px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 18px;
+}
+
+.primary {
+  background: #5269b8;
+  color: white;
+}
+
+.secondary {
+  background: #e9edfa;
+  color: #5269b8;
+}
+
+button:hover {
+  opacity: 0.88;
+}
+
+#result {
+  display: none;
+  white-space: pre-wrap;
+  background: #f5f7fc;
+  border: 1px solid #dce2f1;
+  border-radius: 10px;
+  padding: 18px;
+  line-height: 1.8;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+
+.tip {
+  background: #f0f3fc;
+  padding: 14px;
+  border-radius: 9px;
+  color: #59688f;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.back {
+  display: inline-block;
+  color: #5269b8;
+  text-decoration: none;
+  margin-bottom: 20px;
+}
+
+footer {
+  text-align: center;
+  color: #999;
+  padding: 25px;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  .card {
+    padding: 20px;
+  }
+
+  header h1 {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>06｜華語學習者錯誤診斷器</h1>
+  <p>AI 輔助分析學生作文，找出詞彙、語法與語序問題</p>
+</header>
+
+<div class="container">
+
+  <a class="back" href="index.html">← 返回首頁</a>
+
+  <div class="card">
+    <h2>一、學生基本資料</h2>
+
+    <label>學生華語程度</label>
+    <select id="level">
+      <option value="初級（Beginner）">初級（Beginner）</option>
+      <option value="中級（Intermediate）">中級（Intermediate）</option>
+      <option value="高級（Advanced）">高級（Advanced）</option>
+    </select>
+
+    <label>學生母語（選填）</label>
+    <input id="language" placeholder="例如：英文、日文、韓文">
+
+    <label>作文主題（選填）</label>
+    <input id="topic" placeholder="例如：我的家人、我的假日">
+  </div>
+
+  <div class="card">
+    <h2>二、輸入學生作文</h2>
+
+    <p>請將學生的中文作文貼在下方，AI 將協助分析其中的語言錯誤。</p>
+
+    <textarea id="essay" placeholder="請在這裡貼上學生的中文作文……"></textarea>
+
+    <button class="primary" onclick="generateDiagnosis()">
+      產生錯誤診斷指令
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>三、AI 錯誤診斷指令</h2>
+
+    <div class="tip">
+      產生指令後，請複製內容並貼到 ChatGPT，即可取得作文分析與教學建議。
+    </div>
+
+    <div id="result"></div>
+
+    <button class="secondary" id="copyBtn"
+      onclick="copyDiagnosis()" style="display:none;">
+      複製診斷指令
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>四、診斷分析項目</h2>
+
+    <p>AI 將依照以下項目進行分析：</p>
+
+    <ul>
+      <li>詞彙錯誤：用詞不當、詞語搭配問題。</li>
+      <li>語法錯誤：句型、助詞及語法結構問題。</li>
+      <li>語序錯誤：句子成分排列不正確。</li>
+      <li>句子修正：提供修改後的正確句子。</li>
+      <li>教學建議：提供適合學生程度的教學方法。</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  AI 華語備課助手｜華語教學輔助工具
+</footer>
+
+<script>
+
+function generateDiagnosis() {
+
+  const level = document.getElementById("level").value;
+  const language = document.getElementById("language").value || "未提供";
+  const topic = document.getElementById("topic").value || "未提供";
+  const essay = document.getElementById("essay").value.trim();
+
+  if (!essay) {
+    alert("請先輸入學生作文！");
+    return;
+  }
+
+  const prompt = `你是一位具有專業華語教學背景的教師，
+熟悉第二語言習得（Second Language Acquisition）、
+華語語法、偏誤分析（Error Analysis）及語言教學。
+
+請針對以下學生作文進行詳細的錯誤診斷。
+
+【一、學生基本資料】
+華語程度：${level}
+學生母語：${language}
+作文主題：${topic}
+
+【二、學生原始作文】
+${essay}
+
+【三、診斷要求】
+
+請依照以下五個部分進行分析：
+
+1. 詞彙錯誤（Vocabulary Errors）
+- 找出用詞不當、詞語搭配不自然及詞義使用錯誤。
+- 說明錯誤原因。
+- 提供適合的正確詞語。
+
+2. 語法錯誤（Grammatical Errors）
+- 找出句型、助詞、介詞及其他語法結構問題。
+- 解釋錯誤形成的原因。
+- 提供正確的句子。
+
+3. 語序錯誤（Word Order Errors）
+- 找出句子成分排列不正確的地方。
+- 分析正確的中文語序。
+- 提供修改後的句子。
+
+4. 完整作文修正（Corrected Essay）
+- 保留學生原本想表達的意思。
+- 修正詞彙、語法及語序問題。
+- 不要任意提高學生的語言程度。
+- 盡量保留學生原本的寫作風格。
+
+5. 教學建議（Teaching Suggestions）
+- 歸納學生最需要改善的語言問題。
+- 提供三項具體的教學建議。
+- 設計兩個適合學生程度的練習題。
+- 提供練習題的參考答案。
+
+【四、分析原則】
+- 請使用繁體中文回答。
+- 清楚區分真正的語言錯誤與單純不夠自然的表達。
+- 不要將所有不同於標準範例的表達都判定為錯誤。
+- 如果原句沒有錯誤，請明確說明。
+- 不要憑空推測學生的母語干擾原因。
+- 解釋應清楚，方便華語教師作為教學參考。`;
+
+  document.getElementById("result").textContent = prompt;
+  document.getElementById("result").style.display = "block";
+  document.getElementById("copyBtn").style.display = "inline-block";
+
+}
+
+function copyDiagnosis() {
+
+  const text = document.getElementById("result").textContent;
+
+  navigator.clipboard.writeText(text)
+    .then(() => {
+      alert("診斷指令已成功複製！");
+    })
+    .catch(() => {
+      alert("複製失敗，請手動選取指令複製。");
+    });
+
+}
+
+</script>
+
+</body>
+</html>
