@@ -49,7 +49,6 @@ label {
 
 input {
   width: 100%;
-  box-sizing: border-box;
   padding: 13px;
   border: 1px solid #ccd3e0;
   border-radius: 8px;
@@ -86,13 +85,21 @@ button:hover {
   margin-top: 0;
 }
 
-.result-item {
-  margin: 14px 0;
-  line-height: 1.7;
+.result-card {
+  background: white;
+  padding: 18px;
+  margin-top: 15px;
+  border-radius: 10px;
+  border: 1px solid #e1e6f0;
+  line-height: 1.8;
 }
 
-.result-item strong {
+.result-card strong {
   color: #405a91;
+}
+
+.result-item {
+  margin: 12px 0;
 }
 
 .level-tag {
@@ -107,7 +114,7 @@ button:hover {
 .notice {
   color: #888;
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.8;
   margin-top: 18px;
 }
 
@@ -115,6 +122,7 @@ button:hover {
   text-align: center;
   color: #b04d4d;
   margin-top: 15px;
+  line-height: 1.7;
 }
 
 .back {
@@ -130,6 +138,7 @@ footer {
   margin-top: 25px;
   font-size: 13px;
 }
+
 </style>
 </head>
 
@@ -154,42 +163,19 @@ AI 華語備課助手｜查詢生詞程度與教材分級參考資料
 
 <button onclick="searchWord()">🔍 查詢生詞程度</button>
 
-<p class="message" id="message"></p>
+<p class="message" id="message">正在載入 TBCL 詞表...</p>
 
 <div class="result-box" id="resultBox">
-
-  <h2 id="resultWord"></h2>
-
-  <div class="result-item">
-    <strong>詞性：</strong>
-    <span id="resultType"></span>
-  </div>
-
-  <div class="result-item">
-    <strong>詞義：</strong>
-    <span id="resultMeaning"></span>
-  </div>
-
-  <div class="result-item">
-    <strong>程度參考：</strong>
-    <span class="level-tag" id="resultLevel"></span>
-  </div>
-
-  <div class="result-item">
-    <strong>教材使用建議：</strong>
-    <p id="resultAdvice"></p>
-  </div>
-
-  <div class="result-item">
-    <strong>資料來源：</strong>
-    <span id="resultSource"></span>
-  </div>
-
+  <h2 id="resultTitle">查詢結果</h2>
+  <div id="resultList"></div>
 </div>
 
 <p class="notice">
-※ 目前為示範資料庫，尚未匯入完整官方 TBCL 詞表。
-程度欄位不代表官方分級，正式分級須以官方詞表核對。
+※ 本系統使用 TBCL 2026 修訂版資料。
+主詞表與延伸詞語提供官方程度參考；
+詞綴參考則用於查找相關詞彙。
+本資料不包含完整詞義及詞性，
+實際教學仍須依照語境判斷。
 </p>
 
 <a class="back" href="index.html">← 返回首頁</a>
@@ -202,130 +188,372 @@ AI Chinese Teaching Assistant｜華語教學數位備課平台
 
 <script>
 
-// 示範詞彙資料
-// 後續可以匯入官方 TBCL 詞表
-
-
 let vocabularyDatabase = {};
+let vocabularyCount = 0;
+let databaseReady = false;
 
+
+// 整理查詢文字
+function normalizeWord(word) {
+  return String(word || "")
+    .trim()
+    .replace(/\s+/g, "");
+}
+
+
+// 將資料加入搜尋資料庫
+function addVocabulary(key, item) {
+
+  const word = normalizeWord(key);
+
+  if (!word) return;
+
+  if (!vocabularyDatabase[word]) {
+    vocabularyDatabase[word] = [];
+  }
+
+  vocabularyDatabase[word].push(item);
+}
+
+
+// 拆解異形詞
+function getVariants(word) {
+  return String(word || "")
+    .split(/[／/、]/)
+    .map(x => x.trim())
+    .filter(Boolean);
+}
+
+
+// 載入官方詞表
 async function loadVocabulary() {
+
   const message = document.getElementById("message");
 
   try {
-    const response = await fetch("./tbcl-vocabulary-2026.json");
+
+    const response = await fetch(
+      "./tbcl-vocabulary-2026.json"
+    );
 
     if (!response.ok) {
-      throw new Error("無法讀取 TBCL 詞表");
+      throw new Error("JSON 檔案讀取失敗");
     }
 
     const data = await response.json();
 
-    // 匯入主詞表
+    if (
+      !Array.isArray(data.main_vocabulary) ||
+      !Array.isArray(data.extended_vocabulary) ||
+      !Array.isArray(data.affix_reference)
+    ) {
+      throw new Error("JSON 資料格式不正確");
+    }
+
+
+    // 一、主詞表
     data.main_vocabulary.forEach(item => {
-      vocabularyDatabase[item["詞語"]] = {
+
+      const record = {
+        word: item["詞語"],
         type: "主詞表",
-        meaning:
-          "注音：" + (item["注音"] || "無資料") +
-          "；漢語拼音：" + (item["漢語拼音"] || "無資料"),
         level: item["等級"] || "未標示",
-        advice:
-          "參考詞（異形詞）：" +
-          (item["參考詞（異形詞）"] || "無"),
+        zhuyin: item["注音"] || "無資料",
+        pinyin: item["漢語拼音"] || "無資料",
+        reference: item["參考詞（異形詞）"] || "無",
+        meaning: "官方詞表未提供詞義，請依語境判斷。",
         source: "TBCL 2026 修訂版－主詞表"
       };
+
+      addVocabulary(item["詞語"], record);
+
+      getVariants(item["詞語"]).forEach(alias => {
+        if (alias !== item["詞語"]) {
+          addVocabulary(alias, {
+            ...record,
+            matchedAlias: alias
+          });
+        }
+      });
+
+      vocabularyCount++;
     });
 
-    // 匯入附錄二延伸詞語
+
+    // 二、附錄二延伸詞語
     data.extended_vocabulary.forEach(item => {
-      vocabularyDatabase[item["詞語"]] = {
+
+      const record = {
+        word: item["詞語"],
         type: "附錄二－延伸詞語",
-        meaning:
-          "注音：" + (item["注音"] || "無資料") +
-          "；漢語拼音：" + (item["漢語拼音"] || "無資料"),
         level: item["等級"] || "未標示",
-        advice:
-          "類型：" + (item["類型"] || "無資料") +
-          "；參考詞：" + (item["參考詞（異形詞）"] || "無"),
+        zhuyin: item["注音"] || "無資料",
+        pinyin: item["漢語拼音"] || "無資料",
+        reference: item["參考詞（異形詞）"] || "無",
+        category: item["類型"] || "無資料",
+        meaning: "官方詞表未提供詞義，請依語境判斷。",
         source: "TBCL 2026 修訂版－附錄二"
       };
+
+      addVocabulary(item["詞語"], record);
+
+      getVariants(item["詞語"]).forEach(alias => {
+        if (alias !== item["詞語"]) {
+          addVocabulary(alias, {
+            ...record,
+            matchedAlias: alias
+          });
+        }
+      });
+
+      vocabularyCount++;
     });
 
+
+    // 三、附錄詞綴參考
+    data.affix_reference.forEach(item => {
+
+      const record = {
+        word: item["類詞綴"],
+        type: "附錄－詞綴參考",
+        level: item["等級"] || "未標示",
+        explanation: item["說明"] || "無資料",
+        relatedWords: item["相關詞彙"] || "無資料",
+        source: "TBCL 2026 修訂版－詞綴參考"
+      };
+
+      // 查詢詞綴本身
+      addVocabulary(item["類詞綴"], record);
+
+      // 相關詞彙也可以查詢到對應詞綴
+      if (item["相關詞彙"]) {
+
+        item["相關詞彙"]
+          .split(/[、，,]/)
+          .map(x => x.trim())
+          .filter(Boolean)
+          .forEach(alias => {
+
+            addVocabulary(alias, {
+              ...record,
+              matchedAlias: alias,
+              type: "附錄－詞綴相關詞彙"
+            });
+
+          });
+
+      }
+
+      vocabularyCount++;
+    });
+
+
+    databaseReady = true;
+
+    message.style.color = "#36845b";
+
     message.textContent =
-      "已成功載入 " +
-      Object.keys(vocabularyDatabase).length +
-      " 筆詞彙資料！";
+      "✓ 詞表載入成功！共整理 " +
+      vocabularyCount.toLocaleString() +
+      " 筆官方資料。";
 
   } catch (error) {
-    message.textContent =
-      "詞表載入失敗，請確認 JSON 檔案是否放在 Repository 根目錄。";
+
     console.error(error);
+
+    databaseReady = false;
+
+    message.style.color = "#b04d4d";
+
+    message.textContent =
+      "詞表載入失敗，請確認 JSON 檔案是否位於 Repository 根目錄。";
   }
 }
+
+
+// 教材使用建議
+function getAdvice(level) {
+
+  if (level.includes("第1級") ||
+      level.includes("第2級")) {
+
+    return "可作為初級華語教材的生詞參考，適合搭配圖片、情境對話及簡單例句進行教學。";
+  }
+
+  if (level.includes("第3級") ||
+      level.includes("第4級")) {
+
+    return "可作為中級華語教材的生詞參考，建議搭配情境閱讀、句型練習及生活對話。";
+  }
+
+  if (level.includes("第5級") ||
+      level.includes("第6級")) {
+
+    return "可作為高階華語教材的生詞參考，適合搭配長篇閱讀、抽象概念及深入討論。";
+  }
+
+  return "請先確認詞語的官方分級，再依學生程度、教材目標與實際語境安排教學。";
+}
+
+
+// 顯示查詢結果
+function displayResults(word, results) {
+
+  const resultBox = document.getElementById("resultBox");
+  const resultTitle = document.getElementById("resultTitle");
+  const resultList = document.getElementById("resultList");
+
+  resultList.innerHTML = "";
+
+  resultTitle.textContent =
+    "📖「" + word + "」查詢結果（" +
+    results.length + " 筆）";
+
+
+  results.forEach((result, index) => {
+
+    const card = document.createElement("div");
+    card.className = "result-card";
+
+    const fields = [
+      ["資料類別", result.type],
+      ["程度參考", result.level],
+      ["注音", result.zhuyin || "此資料未提供"],
+      ["漢語拼音", result.pinyin || "此資料未提供"],
+      ["異形詞參考", result.reference || "無"],
+      ["延伸詞語類型", result.category || "無"],
+      ["詞綴說明", result.explanation || "無"],
+      ["相關詞彙", result.relatedWords || "無"],
+      ["命中詞彙", result.matchedAlias || "無"]
+    ];
+
+    const heading = document.createElement("h3");
+    heading.textContent = result.word;
+    heading.style.color = "#405a91";
+
+    card.appendChild(heading);
+
+    fields.forEach(([label, value]) => {
+
+      if (!value || value === "無") return;
+
+      const row = document.createElement("p");
+      row.className = "result-item";
+
+      const strong = document.createElement("strong");
+      strong.textContent = label + "：";
+
+      row.appendChild(strong);
+
+      if (label === "程度參考") {
+
+        const tag = document.createElement("span");
+        tag.className = "level-tag";
+        tag.textContent = value;
+        row.appendChild(tag);
+
+      } else {
+
+        row.appendChild(
+          document.createTextNode(value)
+        );
+
+      }
+
+      card.appendChild(row);
+    });
+
+
+    const advice = document.createElement("p");
+    advice.className = "result-item";
+
+    const adviceTitle = document.createElement("strong");
+    adviceTitle.textContent = "教材使用建議：";
+
+    advice.appendChild(adviceTitle);
+
+    advice.appendChild(
+      document.createTextNode(
+        getAdvice(result.level)
+      )
+    );
+
+    card.appendChild(advice);
+
+
+    const source = document.createElement("p");
+    source.className = "result-item";
+
+    const sourceTitle = document.createElement("strong");
+    sourceTitle.textContent = "資料來源：";
+
+    source.appendChild(sourceTitle);
+
+    source.appendChild(
+      document.createTextNode(result.source)
+    );
+
+    card.appendChild(source);
+
+    resultList.appendChild(card);
+
+  });
+
+  resultBox.style.display = "block";
+}
+
 
 // 查詢生詞
 function searchWord() {
-  const word = document.getElementById("searchWord").value.trim();
-  const resultBox = document.getElementById("resultBox");
+
+  const word = normalizeWord(
+    document.getElementById("searchWord").value
+  );
+
   const message = document.getElementById("message");
+  const resultBox = document.getElementById("resultBox");
 
   resultBox.style.display = "none";
 
+  if (!databaseReady) {
+
+    message.textContent =
+      "詞表尚未載入完成，請稍後再試。";
+
+    return;
+  }
+
   if (!word) {
-    message.textContent = "請先輸入想查詢的生詞！";
+
+    message.textContent =
+      "請先輸入想查詢的生詞！";
+
     return;
   }
 
-  const result = vocabularyDatabase[word];
+  const results = vocabularyDatabase[word] || [];
 
-  if (!result) {
-    message.textContent = "目前 TBCL 詞表沒有找到這個詞語，請確認輸入是否正確。";
+  if (results.length === 0) {
+
+    message.style.color = "#b04d4d";
+
+    message.textContent =
+      "目前 TBCL 詞表沒有找到這個詞語，請確認輸入是否正確。";
+
     return;
   }
 
-  document.getElementById("resultWord").textContent = "📖 " + word;
-  document.getElementById("resultType").textContent = result.type;
-  document.getElementById("resultMeaning").textContent = result.meaning;
-  document.getElementById("resultLevel").textContent = result.level;
-  document.getElementById("resultAdvice").textContent = result.advice;
-  document.getElementById("resultSource").textContent = result.source;
+  displayResults(word, results);
 
-  resultBox.style.display = "block";
-  message.textContent = "";
+  message.style.color = "#36845b";
+
+  message.textContent =
+    "✓ 查詢成功！找到 " + results.length + " 筆相關資料。";
 }
 
-// 網頁開啟時自動載入詞表
+
+// 網頁開啟時自動載入
 loadVocabulary();
-
-
-  const word = document.getElementById("searchWord").value.trim();
-
-  const resultBox = document.getElementById("resultBox");
-  const message = document.getElementById("message");
-
-  resultBox.style.display = "none";
-  message.textContent = "";
-
-  if (!word) {
-    message.textContent = "請先輸入想查詢的生詞！";
-    return;
-  }
-
-  const result = vocabularyDatabase[word];
-
-  if (!result) {
-    message.textContent = "目前資料庫沒有這個生詞，請嘗試其他詞彙。";
-    return;
-  }
-
-  document.getElementById("resultWord").textContent = "📖 " + word;
-  document.getElementById("resultType").textContent = result.type;
-  document.getElementById("resultMeaning").textContent = result.meaning;
-  document.getElementById("resultLevel").textContent = result.level;
-  document.getElementById("resultAdvice").textContent = result.advice;
-  document.getElementById("resultSource").textContent = result.source;
-
-  resultBox.style.display = "block";
-}
 
 </script>
 
