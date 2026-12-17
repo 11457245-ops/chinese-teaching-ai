@@ -205,51 +205,97 @@ AI Chinese Teaching Assistant｜華語教學數位備課平台
 // 示範詞彙資料
 // 後續可以匯入官方 TBCL 詞表
 
-const vocabularyDatabase = {
 
-  "熱鬧": {
-    type: "形容詞",
-    meaning: "形容人多、氣氛活躍的情況。",
-    level: "待官方資料比對",
-    advice: "可以使用夜市、節慶或市集的圖片，讓學生觀察人群與環境，理解熱鬧的意思。",
-    source: "示範資料，非官方分級"
-  },
+let vocabularyDatabase = {};
 
-  "排隊": {
-    type: "動詞",
-    meaning: "很多人依照順序，一個接著一個等待。",
-    level: "待官方資料比對",
-    advice: "可以使用餐廳、夜市或商店的生活情境圖片，讓學生觀察人們依序等待的動作。",
-    source: "示範資料，非官方分級"
-  },
+async function loadVocabulary() {
+  const message = document.getElementById("message");
 
-  "推薦": {
-    type: "動詞",
-    meaning: "把自己認為好的事物介紹給別人。",
-    level: "待官方資料比對",
-    advice: "可以設計朋友介紹美食、商品或景點的對話，讓學生練習推薦的用法。",
-    source: "示範資料，非官方分級"
-  },
+  try {
+    const response = await fetch("./tbcl-vocabulary-2026.json");
 
-  "方便": {
-    type: "形容詞",
-    meaning: "使用或進行某件事情時，感覺容易、不麻煩。",
-    level: "待官方資料比對",
-    advice: "可以透過交通、購物或生活用品的情境，幫助學生理解方便的意思。",
-    source: "示範資料，非官方分級"
-  },
+    if (!response.ok) {
+      throw new Error("無法讀取 TBCL 詞表");
+    }
 
-  "餐廳": {
-    type: "名詞",
-    meaning: "提供食物和飲料，讓人用餐的地方。",
-    level: "待官方資料比對",
-    advice: "可以使用餐廳圖片，搭配點餐對話進行教學。",
-    source: "示範資料，非官方分級"
+    const data = await response.json();
+
+    // 匯入主詞表
+    data.main_vocabulary.forEach(item => {
+      vocabularyDatabase[item["詞語"]] = {
+        type: "主詞表",
+        meaning:
+          "注音：" + (item["注音"] || "無資料") +
+          "；漢語拼音：" + (item["漢語拼音"] || "無資料"),
+        level: item["等級"] || "未標示",
+        advice:
+          "參考詞（異形詞）：" +
+          (item["參考詞（異形詞）"] || "無"),
+        source: "TBCL 2026 修訂版－主詞表"
+      };
+    });
+
+    // 匯入附錄二延伸詞語
+    data.extended_vocabulary.forEach(item => {
+      vocabularyDatabase[item["詞語"]] = {
+        type: "附錄二－延伸詞語",
+        meaning:
+          "注音：" + (item["注音"] || "無資料") +
+          "；漢語拼音：" + (item["漢語拼音"] || "無資料"),
+        level: item["等級"] || "未標示",
+        advice:
+          "類型：" + (item["類型"] || "無資料") +
+          "；參考詞：" + (item["參考詞（異形詞）"] || "無"),
+        source: "TBCL 2026 修訂版－附錄二"
+      };
+    });
+
+    message.textContent =
+      "已成功載入 " +
+      Object.keys(vocabularyDatabase).length +
+      " 筆詞彙資料！";
+
+  } catch (error) {
+    message.textContent =
+      "詞表載入失敗，請確認 JSON 檔案是否放在 Repository 根目錄。";
+    console.error(error);
+  }
+}
+
+// 查詢生詞
+function searchWord() {
+  const word = document.getElementById("searchWord").value.trim();
+  const resultBox = document.getElementById("resultBox");
+  const message = document.getElementById("message");
+
+  resultBox.style.display = "none";
+
+  if (!word) {
+    message.textContent = "請先輸入想查詢的生詞！";
+    return;
   }
 
-};
+  const result = vocabularyDatabase[word];
 
-function searchWord() {
+  if (!result) {
+    message.textContent = "目前 TBCL 詞表沒有找到這個詞語，請確認輸入是否正確。";
+    return;
+  }
+
+  document.getElementById("resultWord").textContent = "📖 " + word;
+  document.getElementById("resultType").textContent = result.type;
+  document.getElementById("resultMeaning").textContent = result.meaning;
+  document.getElementById("resultLevel").textContent = result.level;
+  document.getElementById("resultAdvice").textContent = result.advice;
+  document.getElementById("resultSource").textContent = result.source;
+
+  resultBox.style.display = "block";
+  message.textContent = "";
+}
+
+// 網頁開啟時自動載入詞表
+loadVocabulary();
+
 
   const word = document.getElementById("searchWord").value.trim();
 
