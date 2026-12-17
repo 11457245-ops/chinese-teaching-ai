@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字部件教學設計器｜AI華語備課助手</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: #f3f6fc;
+  margin: 0;
+  padding: 30px 15px;
+  color: #333;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+h1 {
+  color: #405a91;
+  text-align: center;
+}
+
+.subtitle {
+  text-align: center;
+  color: #777;
+  margin-bottom: 30px;
+  line-height: 1.7;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd3e0;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 9px;
+  background: #5877b9;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #405a91;
+}
+
+.result-box {
+  margin-top: 25px;
+  padding: 22px;
+  background: #f7f8fc;
+  border-radius: 12px;
+  border: 1px solid #e1e6f0;
+  display: none;
+}
+
+.result-box h2 {
+  color: #405a91;
+}
+
+.result-item {
+  margin: 16px 0;
+  line-height: 1.8;
+}
+
+.result-item strong {
+  color: #405a91;
+}
+
+.character-display {
+  text-align: center;
+  font-size: 75px;
+  color: #405a91;
+  margin: 15px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 20px;
+  background: #e5edff;
+  color: #405a91;
+  margin: 4px;
+}
+
+.notice {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 18px;
+}
+
+.message {
+  text-align: center;
+  color: #b04d4d;
+  margin-top: 15px;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 25px;
+  color: #5877b9;
+  text-decoration: none;
+}
+
+footer {
+  text-align: center;
+  color: #999;
+  margin-top: 25px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🈶 漢字部件教學設計器</h1>
+
+<p class="subtitle">
+AI 華語備課助手｜分析漢字結構與設計教學活動
+</p>
+
+<label>請輸入想分析的漢字</label>
+
+<input
+  type="text"
+  id="character"
+  maxlength="1"
+  placeholder="例如：休、明、好、林"
+>
+
+<label>學生學習程度</label>
+
+<select id="level">
+  <option value="初級">初級 Beginner</option>
+  <option value="中級">中級 Intermediate</option>
+  <option value="高級">高級 Advanced</option>
+</select>
+
+<button onclick="analyzeCharacter()">🔍 分析漢字</button>
+
+<p class="message" id="message"></p>
+
+<div class="result-box" id="resultBox">
+
+  <h2>漢字分析結果</h2>
+
+  <div class="character-display" id="displayCharacter"></div>
+
+  <div class="result-item">
+    <strong>漢字部件：</strong>
+    <div id="parts"></div>
+  </div>
+
+  <div class="result-item">
+    <strong>字形結構：</strong>
+    <span id="structure"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>字義說明：</strong>
+    <span id="meaning"></span>
+  </div>
+
+  <div class="result-item">
+    <strong>相關漢字：</strong>
+    <div id="related"></div>
+  </div>
+
+  <div class="result-item">
+    <strong>教學活動建議：</strong>
+    <p id="activity"></p>
+  </div>
+
+  <div class="result-item">
+    <strong>教學重點：</strong>
+    <p id="teaching"></p>
+  </div>
+
+  <button onclick="copyPrompt()">📋 複製 AI 教學 Prompt</button>
+
+</div>
+
+<p class="notice">
+※ 目前為示範資料庫，僅收錄部分漢字。
+部件分析與字義說明為教學參考，正式教材仍須核對字典及文字學資料。
+</p>
+
+<a class="back" href="index.html">← 返回首頁</a>
+
+</div>
+
+<footer>
+AI Chinese Teaching Assistant｜華語教學數位備課平台
+</footer>
+
+<script>
+
+const characterDatabase = {
+
+  "休": {
+    parts: ["亻（人）", "木"],
+    structure: "左右結構",
+    meaning: "休息，停止活動，使身體恢復精神。",
+    related: ["體", "住", "林"],
+    activity: "教師展示一個人靠著樹木的圖片，讓學生觀察「人」與「木」的組合，再練習使用「休息」造句。",
+    teaching: "引導學生觀察左右結構，認識「亻」作為部件時與人有關的部分漢字。"
+  },
+
+  "明": {
+    parts: ["日", "月"],
+    structure: "左右結構",
+    meaning: "明亮、清楚，也可以表示了解。",
+    related: ["朋", "晴", "時"],
+    activity: "教師展示太陽與月亮的圖片，讓學生認識「明亮」的意思，再練習「今天的天氣很明亮」等句子。",
+    teaching: "引導學生辨認「日」與「月」兩個部件，並練習使用「明白」、「明天」等詞語。"
+  },
+
+  "好": {
+    parts: ["女", "子"],
+    structure: "左右結構",
+    meaning: "表示良好、喜歡或令人滿意。",
+    related: ["她", "媽", "姐"],
+    activity: "教師利用人物圖片介紹「好朋友」、「好學生」等詞語，讓學生進行配對與造句練習。",
+    teaching: "讓學生觀察「女」與「子」的字形位置，並注意「好」在不同詞語中的意思。"
+  },
+
+  "林": {
+    parts: ["木", "木"],
+    structure: "左右結構",
+    meaning: "兩棵或多棵樹木聚集的地方。",
+    related: ["森", "樹", "枝"],
+    activity: "教師展示樹木與森林圖片，讓學生比較「木」、「林」、「森」的字形與意義。",
+    teaching: "介紹相同部件重複組合的漢字，讓學生觀察字形與字義之間的關係。"
+  },
+
+  "森": {
+    parts: ["木", "木", "木"],
+    structure: "品字形結構",
+    meaning: "樹木很多的地方，表示森林。",
+    related: ["木", "林", "樹"],
+    activity: "使用圖片呈現一棵樹、兩棵樹與森林，讓學生比較「木、林、森」並進行排序。",
+    teaching: "認識相同部件組合成漢字的現象，並練習相關詞彙。"
+  },
+
+  "休息": {
+    parts: ["亻（人）", "木"],
+    structure: "此欄僅供單字查詢，請輸入一個漢字。",
+    meaning: "休息是由「休」與「息」組成的詞語。",
+    related: ["休", "息"],
+    activity: "可以搭配生活情境練習「我想休息一下」。",
+    teaching: "建議分別分析「休」與「息」的字形。"
+  }
+
+};
+
+let currentPrompt = "";
+
+function analyzeCharacter() {
+
+  const character = document.getElementById("character").value.trim();
+  const level = document.getElementById("level").value;
+  const resultBox = document.getElementById("resultBox");
+  const message = document.getElementById("message");
+
+  resultBox.style.display = "none";
+  message.textContent = "";
+
+  if (!character) {
+    message.textContent = "請先輸入一個漢字！";
+    return;
+  }
+
+  if ([...character].length !== 1) {
+    message.textContent = "請只輸入一個漢字。";
+    return;
+  }
+
+  const result = characterDatabase[character];
+
+  if (!result) {
+    message.textContent = "目前資料庫沒有這個漢字，請嘗試：休、明、好、林、森。";
+    return;
+  }
+
+  document.getElementById("displayCharacter").textContent = character;
+
+  document.getElementById("parts").innerHTML =
+    result.parts.map(part => `<span class="tag">${part}</span>`).join("");
+
+  document.getElementById("structure").textContent = result.structure;
+  document.getElementById("meaning").textContent = result.meaning;
+
+  document.getElementById("related").innerHTML =
+    result.related.map(word => `<span class="tag">${word}</span>`).join("");
+
+  document.getElementById("activity").textContent = result.activity;
+  document.getElementById("teaching").textContent = result.teaching;
+
+  currentPrompt = `你是一位專業的華語教師。
+
+請針對漢字「${character}」設計一份適合${level}學生的漢字教學活動。
+
+請包含：
+1. 漢字部件分析
+2. 字形結構說明
+3. 字義與常用詞語
+4. 相關漢字與形近字
+5. 教學步驟
+6. 課堂互動活動
+7. 學生練習題
+8. 教學注意事項
+
+請使用清楚、容易理解的繁體中文回答。
+如果部件或字源資訊無法確認，請明確標示，不要自行推測。`;
+
+  resultBox.style.display = "block";
+}
+
+function copyPrompt() {
+
+  if (!currentPrompt) return;
+
+  navigator.clipboard.writeText(currentPrompt)
+    .then(() => alert("AI 教學 Prompt 已複製！"))
+    .catch(() => alert("複製失敗，請確認瀏覽器權限。"));
+
+}
+
+</script>
+
+</body>
+</html>
